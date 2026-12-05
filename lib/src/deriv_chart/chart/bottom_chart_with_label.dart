@@ -234,7 +234,7 @@ class IndicatorLabel extends StatelessWidget {
   static const Duration _animationDuration = Duration(milliseconds: 200);
 
   /// Opacity of the label's title and icons (1.0 = fully opaque).
-  static const double _contentOpacity = 0.6;
+  static const double _contentOpacity = 0.3;
 
   @override
   Widget build(BuildContext context) {
