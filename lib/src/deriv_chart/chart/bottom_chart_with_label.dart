@@ -8,6 +8,7 @@ import 'package:deriv_chart/src/theme/dimens.dart';
 import 'package:deriv_chart/src/widgets/bottom_indicator_title.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'basic_chart.dart';
 import 'bottom_chart.dart';
 import 'data_visualization/chart_series/series.dart';
@@ -115,7 +116,7 @@ class _BottomChartWithLabelState extends BasicChartState<BottomChartWithLabel> {
                     top: 4,
                     left: widget.bottomChartTitleMargin?.left ?? 10,
                     child: _buildIndicatorLabel(),
-                  )
+                  ),
                 ],
               ),
       ),
@@ -123,38 +124,37 @@ class _BottomChartWithLabelState extends BasicChartState<BottomChartWithLabel> {
   }
 
   Widget _buildChartFrame(BuildContext context) => Container(
-        constraints: const BoxConstraints.expand(),
-        child: MobileChartFrameDividers(
-          color: LegacyLightThemeColors.hover,
-          rightPadding: (context.read<XAxisModel>().rightPadding ?? 0) +
-              context.read<ChartTheme>().gridStyle.labelHorizontalPadding,
-          sides: const ChartFrameSides(right: true),
-        ),
-      );
+    constraints: const BoxConstraints.expand(),
+    child: MobileChartFrameDividers(
+      color: LegacyLightThemeColors.hover,
+      rightPadding:
+          (context.read<XAxisModel>().rightPadding ?? 0) +
+          context.read<ChartTheme>().gridStyle.labelHorizontalPadding,
+      sides: const ChartFrameSides(right: true),
+    ),
+  );
 
   Widget _buildIndicatorLabel() => IndicatorLabel(
-        title: widget.title,
-        isExpanded: widget.isExpanded,
-        showMoveUpIcon: widget.showMoveUpIcon,
-        showMoveDownIcon: widget.showMoveDownIcon,
-        isHidden: widget.isHidden,
-        icons: widget.icons,
-        onExpandToggle: widget.onExpandToggle,
-        onHideUnhideToggle: widget.onHideUnhideToggle,
-        onEdit: widget.onEdit,
-        onRemove: widget.onRemove,
-        onSwap: widget.onSwap,
-      );
+    title: widget.title,
+    isExpanded: widget.isExpanded,
+    showMoveUpIcon: widget.showMoveUpIcon,
+    showMoveDownIcon: widget.showMoveDownIcon,
+    isHidden: widget.isHidden,
+    icons: widget.icons,
+    onExpandToggle: widget.onExpandToggle,
+    onHideUnhideToggle: widget.onHideUnhideToggle,
+    onEdit: widget.onEdit,
+    onRemove: widget.onRemove,
+    onSwap: widget.onSwap,
+  );
 
   Widget _buildCollapsedBottomChart(BuildContext context) => Container(
-        alignment: Alignment.topLeft,
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: widget.bottomChartTitleMargin?.left ?? 10,
-          ),
-          child: _buildIndicatorLabel(),
-        ),
-      );
+    alignment: Alignment.topLeft,
+    child: Padding(
+      padding: EdgeInsets.only(left: widget.bottomChartTitleMargin?.left ?? 10),
+      child: _buildIndicatorLabel(),
+    ),
+  );
 
   @override
   void didUpdateWidget(BottomChartWithLabel oldChart) {
@@ -233,6 +233,9 @@ class IndicatorLabel extends StatelessWidget {
   /// Duration of the expand/collapse transition.
   static const Duration _animationDuration = Duration(milliseconds: 200);
 
+  /// Opacity of the label's title and icons (1.0 = fully opaque).
+  static const double _contentOpacity = 0.6;
+
   @override
   Widget build(BuildContext context) {
     final ChartTheme theme = context.read<ChartTheme>();
@@ -240,39 +243,43 @@ class IndicatorLabel extends StatelessWidget {
       borderRadius: BorderRadius.circular(Dimens.margin04),
       child: BackdropFilter(
         filter: ImageFilter.blur(
-            sigmaX: theme.crosshairInformationBoxContainerGlassBackgroundBlur,
-            sigmaY: theme.crosshairInformationBoxContainerGlassBackgroundBlur),
+          sigmaX: theme.crosshairInformationBoxContainerGlassBackgroundBlur,
+          sigmaY: theme.crosshairInformationBoxContainerGlassBackgroundBlur,
+        ),
         child: Container(
           padding: const EdgeInsets.all(Dimens.margin04),
           decoration: BoxDecoration(
             color: theme.crosshairInformationBoxContainerGlassColor,
             borderRadius: BorderRadius.circular(Dimens.margin04),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // Tapping the title toggles expand/collapse, matching the chevron.
-              GestureDetector(
-                onTap: onExpandToggle,
-                behavior: HitTestBehavior.opaque,
-                child: BottomIndicatorTitle(
-                  title,
-                  theme.indicatorLabelTextStyle,
+          child: Opacity(
+            opacity: _contentOpacity,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Tapping the title toggles expand/collapse, matching the chevron.
+                GestureDetector(
+                  onTap: onExpandToggle,
+                  behavior: HitTestBehavior.opaque,
+                  child: BottomIndicatorTitle(
+                    title,
+                    theme.indicatorLabelTextStyle,
+                  ),
                 ),
-              ),
-              // The action buttons slide in/out horizontally as the label is
-              // expanded/collapsed. [AnimatedSize] animates (and clips) the
-              // width between the full action row and nothing.
-              AnimatedSize(
-                duration: _animationDuration,
-                curve: Curves.easeInOut,
-                alignment: Alignment.centerLeft,
-                child: isExpanded
-                    ? _buildActions(context)
-                    : const SizedBox.shrink(),
-              ),
-              _buildChevron(context),
-            ],
+                // The action buttons slide in/out horizontally as the label is
+                // expanded/collapsed. [AnimatedSize] animates (and clips) the
+                // width between the full action row and nothing.
+                AnimatedSize(
+                  duration: _animationDuration,
+                  curve: Curves.easeInOut,
+                  alignment: Alignment.centerLeft,
+                  child: isExpanded
+                      ? _buildActions(context)
+                      : const SizedBox.shrink(),
+                ),
+                _buildChevron(context),
+              ],
+            ),
           ),
         ),
       ),
@@ -280,101 +287,102 @@ class IndicatorLabel extends StatelessWidget {
   }
 
   Widget _buildActions(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _buildIcon(
-            iconData: isHidden ? icons.hide : icons.show,
-            context: context,
-            onPressed: () {
-              onHideUnhideToggle?.call();
-            },
-          ),
-          if (showMoveUpIcon)
-            _buildIcon(
-              iconData: icons.moveUp,
-              context: context,
-              onPressed: () {
-                onSwap?.call(-1);
-              },
-            ),
-          if (showMoveDownIcon)
-            _buildIcon(
-              iconData: icons.moveDown,
-              context: context,
-              onPressed: () {
-                onSwap?.call(1);
-              },
-            ),
-          if (onEdit != null)
-            _buildIcon(
-              iconData: icons.settings,
-              context: context,
-              onPressed: () {
-                onEdit?.call();
-              },
-            ),
-          if (onRemove != null)
-            _buildIcon(
-              iconData: icons.delete,
-              context: context,
-              onPressed: () {
-                onRemove?.call();
-              },
-            ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      _buildIcon(
+        iconData: isHidden ? icons.hide : icons.show,
+        context: context,
+        onPressed: () {
+          onHideUnhideToggle?.call();
+        },
+      ),
+      if (showMoveUpIcon)
+        _buildIcon(
+          iconData: icons.moveUp,
+          context: context,
+          onPressed: () {
+            onSwap?.call(-1);
+          },
+        ),
+      if (showMoveDownIcon)
+        _buildIcon(
+          iconData: icons.moveDown,
+          context: context,
+          onPressed: () {
+            onSwap?.call(1);
+          },
+        ),
+      if (onEdit != null)
+        _buildIcon(
+          iconData: icons.settings,
+          context: context,
+          onPressed: () {
+            onEdit?.call();
+          },
+        ),
+      if (onRemove != null)
+        _buildIcon(
+          iconData: icons.delete,
+          context: context,
+          onPressed: () {
+            onRemove?.call();
+          },
+        ),
+    ],
+  );
 
   /// The trailing chevron that toggles the expanded/collapsed state. It points
   /// right when collapsed and rotates to point left when expanded.
   Widget _buildChevron(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: Dimens.margin08),
-        child: Material(
-          type: MaterialType.circle,
-          color: Colors.transparent,
-          clipBehavior: Clip.antiAlias,
-          child: IconButton(
-            style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-            icon: AnimatedRotation(
-              duration: _animationDuration,
-              curve: Curves.easeInOut,
-              turns: isExpanded ? 0.5 : 0.0,
-              child: Icon(
-                icons.expandCollapse,
-                size: context.read<ChartTheme>().indicatorLabelIconSize,
-                color: context.read<ChartTheme>().base01Color,
-              ),
-            ),
-            onPressed: onExpandToggle,
-            padding: const EdgeInsets.all(Dimens.margin04),
-            constraints: const BoxConstraints(),
+    padding: const EdgeInsets.only(left: Dimens.margin08),
+    child: Material(
+      type: MaterialType.circle,
+      color: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      child: IconButton(
+        style: IconButton.styleFrom(
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        icon: AnimatedRotation(
+          duration: _animationDuration,
+          curve: Curves.easeInOut,
+          turns: isExpanded ? 0.5 : 0.0,
+          child: Icon(
+            icons.expandCollapse,
+            size: context.read<ChartTheme>().indicatorLabelIconSize,
+            color: context.read<ChartTheme>().base01Color,
           ),
         ),
-      );
+        onPressed: onExpandToggle,
+        padding: const EdgeInsets.all(Dimens.margin04),
+        constraints: const BoxConstraints(),
+      ),
+    ),
+  );
 
   Widget _buildIcon({
     required IconData iconData,
     required BuildContext context,
     void Function()? onPressed,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.only(left: Dimens.margin08),
-        child: Material(
-          type: MaterialType.circle,
-          color: Colors.transparent,
-          clipBehavior: Clip.antiAlias,
-          child: IconButton(
-            style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-            icon: Icon(
-              iconData,
-              size: context.read<ChartTheme>().indicatorLabelIconSize,
-              color: context.read<ChartTheme>().base01Color,
-            ),
-            onPressed: onPressed,
-            padding: const EdgeInsets.all(Dimens.margin04),
-            constraints: const BoxConstraints(),
-          ),
+  }) => Padding(
+    padding: const EdgeInsets.only(left: Dimens.margin08),
+    child: Material(
+      type: MaterialType.circle,
+      color: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      child: IconButton(
+        style: IconButton.styleFrom(
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-      );
+        icon: Icon(
+          iconData,
+          size: context.read<ChartTheme>().indicatorLabelIconSize,
+          color: context.read<ChartTheme>().base01Color,
+        ),
+        onPressed: onPressed,
+        padding: const EdgeInsets.all(Dimens.margin04),
+        constraints: const BoxConstraints(),
+      ),
+    ),
+  );
 }
